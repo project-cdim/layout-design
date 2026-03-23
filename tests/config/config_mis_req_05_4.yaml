@@ -1,0 +1,17 @@
+---
+layout_design:
+  host: 0.0.0.0
+  port: 8000
+policy_manager:
+  uri: http://localhost:8002/cdim/api/v1
+  timeout: 10
+configuration_manager:
+  #  uri: http://localhost:8003/cdim/api/v1
+  uri: 10
+  timeout: 10
+server_connection:
+  retry:
+    interval: 2
+    max_count: 4
+plugin:
+  default: sample_design_engine

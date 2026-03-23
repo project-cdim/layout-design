@@ -1,0 +1,16 @@
+---
+layout_design:
+  host: 0.0.0.1
+  port: 18000
+policy_manager:
+  uri: http://127.0.0.1:18002/cdim/api/v1
+  timeout: 32
+configuration_manager:
+  uri: http://127.0.0.1:18003/cdim/api/v1
+  timeout: 32
+server_connection:
+  retry:
+    interval: 5
+    max_count: 10
+plugin:
+  default: test_engine

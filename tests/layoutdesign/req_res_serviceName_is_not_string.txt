@@ -1,0 +1,69 @@
+{
+  "requestID": "AAAAA",
+  "serviceSetRequestResources": [
+    {
+      "id": "<serviceSetRequestResourcesID>",
+      "serviceSetID": "<serviceSetID>",
+      "serviceSetName": "<serviceSetName>",
+      "serviceRequestResources": [
+        {
+          "id": "<serviceRequestResourcesID>",
+          "serviceID": "<serviceID>",
+          "serviceName": 12345,
+          "shareService": true,
+          "resource": {
+            "operatingSystem": "<Used operating system>",
+            "instances": [
+              {
+                "serviceInstanceID": "<The instance ID of an existing instance if it is running>",
+                "requestInstanceID": "<The ID that identifies the instance which sets the amount of source>",
+                "redundant": true,
+                "changed": true,
+                "cpu": {
+                  "architecture": "<Processor architecture (x86, ARM)>",
+                  "coreNumber": 11,
+                  "operatingSpeedMHz": 12
+                },
+                "memory": {
+                  "size": 21,
+                  "operatingSpeedMHz": 22
+                },
+                "storage": {
+                  "size": 31,
+                  "capableSpeedGbs": 32
+                },
+                "gpu": [
+                  {
+                    "architecture": "<GPU Architecture>",
+                    "coreNumber": 16,
+                    "operatingSpeedMHz": 10,
+                    "memorySize": 5,
+                    "deviceCount": 2
+                  }
+                ],
+                "fpga": {
+                  "architecture": "<FPGA Architecture>"
+                },
+                "network": {
+                  "bitRate": 41
+                },
+                "graphicController": {
+                  "architecture": "<GraphicController Architecture>"
+                },
+                "virtualMedia": {
+                  "architecture": "<VirtualMedia Architecture>"
+                },
+                "accelerator": {
+                  "architecture": "<Accelerator Architecture>"
+                },
+                "dsp": {
+                  "architecture": "<DSP Architecture>"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

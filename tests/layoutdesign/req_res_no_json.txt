@@ -1,0 +1,60 @@
+{
+{
+  "requestID": "AAAAA",
+  "serviceRequestResources": [
+    {
+      "serviceID": "<serviceID>",
+      "serviceName": "<serviceName>",
+      "shareService": true,
+      "resource": {
+        "operatingSystem": "<Used operating system>",
+        "instances": [
+          {
+            "requestInstanceID": "<The ID that identifies the instance which sets the amount of source>",
+            "redundant": true,
+            "cpu": {
+              "architecture": "<Processor Architecture (x86, ARM)>",
+              "coreNumber": 11,
+              "operatingSpeedMHz": 12
+            },
+            "memory": {
+              "size": 21,
+              "operatingSpeedMHz": 22
+            },
+            "storage": {
+              "size": 31,
+              "capableSpeedGbs": 32
+            },
+            "gpu": [
+              {
+                "architecture": "<GPU Architecture>",
+                "coreNumber": 16,
+                "operatingSpeedMHz": 10,
+                "memorySize": 5,
+                "deviceCount": 2
+              }
+            ],
+            "fpga": {
+              "architecture": "<FPGA architecture>"
+            },
+            "network": {
+              "bitRate": 41
+            },
+            "graphicController": {
+              "architecture": "<GraphicController architecture>"
+            },
+            "virtualMedia": {
+              "architecture": "<VirtualMedia Architecture>"
+            },
+            "accelerator": {
+              "architecture": "<Accelerator Architecture>"
+            },
+            "dsp": {
+              "architecture": "<DSP Architecture>"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

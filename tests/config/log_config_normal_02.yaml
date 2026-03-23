@@ -1,0 +1,24 @@
+---
+version: 2
+formatters:
+  standard:
+    format: "%(asctime)s %(levelname)s"
+    datefmt: "%Y/%m/%d"
+handlers:
+  file:
+    class: logging.StreamHandler
+    level: DEBUG
+    formatter: stand
+    filename: "./layout_design.log"
+    maxBytes: 300000001
+    backupCount: 10
+    encoding: "aaa"
+  console:
+    class: logging.handlers.RotatingFileHandler
+    level: DEBUG
+    formatter: stand
+    stream: aaa
+loggers:
+  layout_design:
+    level: DEBUG
+    handlers: [console]

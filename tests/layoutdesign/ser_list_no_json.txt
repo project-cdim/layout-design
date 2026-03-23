@@ -1,0 +1,17 @@
+{
+[
+  {
+    "id": "<serviceID>",
+    "name": "<serviceName>",
+    "description": "<description>",
+    "owner": "<owner>",
+    "instances": [
+      {
+        "serviceInstanceID": "<instanceID>",
+        "requestInstanceID": "<The instance ID specified in the service request resources>",
+        "status": "RUNNING",
+        "nodeID": "<The node ID of the node where the instance is running>"
+      }
+    ]
+  }
+]
