@@ -48,6 +48,7 @@ from common.exceptions import PluginProcessException
 from common.layoutdesign_mgr import LayoutDesignMgr
 from common.logger import Logger
 from common.plugin import Plugin
+from common.schemas.colocateGroups_schema import colocateGroups as colocateGroups_schema
 from common.schemas.fields_schema import fields as fields_schema
 from common.schemas.resourceGroupIDs_schema import resourceGroupIDs as resourceGroupIDs_schema
 from common.schemas.services_schema import services as services_schema
@@ -211,6 +212,7 @@ def _command_req(arg: object, configs: ConfigLoader, logger: Logger) -> None:
         request_resource = _get_argument_file(arg.request_resource, "--request-resource", logger)
     else:
         request_resource["serviceSetRequestResources"] = []
+        request_resource["colocateGroups"] = {}
         request_resource["requestID"] = ""
 
     # input data validate
@@ -242,6 +244,22 @@ def _command_req(arg: object, configs: ConfigLoader, logger: Logger) -> None:
         logger.error(str(err))
         print(
             "E20001: Invalid value is specified for serviceSetRequestResources.",
+            file=sys.stderr,
+        )
+        sys.exit(ExitCode.ARGUMENT_ERR)
+
+    if "colocateGroups" not in request_resource:
+        request_resource["colocateGroups"] = {}
+    try:
+        validate(request_resource["colocateGroups"], colocateGroups_schema)
+    except Exception as err:
+        logger.error(
+            "E20001: Invalid value is specified for colocateGroups.",
+            stack_info=False,
+        )
+        logger.error(str(err))
+        print(
+            "E20001: Invalid value is specified for colocateGroups.",
             file=sys.stderr,
         )
         sys.exit(ExitCode.ARGUMENT_ERR)
@@ -288,6 +306,7 @@ def _command_req(arg: object, configs: ConfigLoader, logger: Logger) -> None:
     resp_dict = ldm.request_design(
         plugin,
         request_resource["serviceSetRequestResources"],
+        request_resource["colocateGroups"],
         service_list,
         target_service_list,
         request_resource["requestID"],
@@ -433,7 +452,7 @@ def _command_get(arg: object, configs: ConfigLoader, logger: Logger) -> None:
                 sys.exit(ExitCode.INTERNAL_ERR)
         # Log output on successful completion
         logger.info(f"_command_get() is successful. designID = {arg.design_id}")
-        logger.debug(f"result_data: {result_data}")
+        logger.debug_body(f"_command_get() is successful. designID = {arg.design_id}, result_data: {result_data}")
     else:
         logger.error(f'{resp_dict["error_code"]}: {resp_dict["error_message"]}', stack_info=False)
         print(f'{resp_dict["error_code"]}: {resp_dict["error_message"]}', file=sys.stderr)
@@ -526,6 +545,25 @@ def _command_delete(arg: object, configs: ConfigLoader, logger: Logger) -> None:
         print(f'{resp_dict["error_code"]}: {resp_dict["error_message"]}', file=sys.stderr)
 
     sys.exit(resp_dict["return_value"])
+
+
+def _command_get_design_engines(arg: object, configs: ConfigLoader, logger: Logger) -> None:
+    """Handler function for retrieving available design engines.
+
+    Args:
+        arg (object): Argument information at command execution
+        configs (ConfigLoader): Configuration file information
+        logger (Logger): Log output object
+    """
+    logger.info("_command_get_design_engines() is called.")
+
+    result = plugin.get_design_engines_info(configs.plugin_configs["default"])
+
+    logger.info("_command_get_design_engines() is successful.")
+    logger.debug_body(f"_command_get_design_engines() is successful. result: {result}")
+    print(json.dumps(result, indent=4))
+
+    sys.exit(ExitCode.NORMAL)
 
 
 class CommandLine(cli.AbstractBaseCommandLine):
@@ -792,6 +830,9 @@ class CommandLine(cli.AbstractBaseCommandLine):
             required=False,
         )
         parser_delete.set_defaults(handler=_command_delete)
+
+        parser_get_design_engines = subparsers.add_parser("get-design-engines", help="see `get-design-engines -h`")
+        parser_get_design_engines.set_defaults(handler=_command_get_design_engines)
 
 
 def main():

@@ -32,6 +32,37 @@ LOG_CONFIG_FILE = "src/config/layoutdesign_log_config.yaml"
 
 class TestCommandLine:
 
+    def test_command_get_design_engines_normal_case(self, config_file_backup, mocker, capfd):
+        shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
+        shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
+        sys.argv = ["layoutdesign", "get-design-engines"]
+
+        mocker.patch.object(
+            Plugin,
+            "get_design_engines_info",
+            return_value={
+                "count": 1,
+                "defaultDesignEngine": "sample_design_engine",
+                "designEngines": [
+                    {
+                        "name": "sample_design_engine",
+                        "description": "Sample Design Engine plugin",
+                    }
+                ],
+            },
+        )
+
+        with pytest.raises(SystemExit) as e:
+            layoutdesign.main()
+        assert e.value.code == 0
+
+        out, err = capfd.readouterr()
+        assert (
+            out
+            == '{\n    "count": 1,\n    "defaultDesignEngine": "sample_design_engine",\n    "designEngines": [\n        {\n            "name": "sample_design_engine",\n            "description": "Sample Design Engine plugin"\n        }\n    ]\n}\n'
+        )
+        assert err == ""
+
     @pytest.mark.parametrize(
         "data1, data2",
         [
@@ -81,20 +112,21 @@ class TestCommandLine:
         # Arguments passed to request_design
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] == data2
+        assert mo.call_args[0][7] == data2
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_command_req_normal_case_not_specified_rgid(self, config_file_backup, mocker, capfd):
         # --resource-group-id is not specified
@@ -140,22 +172,24 @@ class TestCommandLine:
         # Arguments passed to request_design
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_command_req_normal_case_specified_design_engine(self, config_file_backup, mocker, capfd):
+        # specify --design-engine
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         sys.argv = [
@@ -168,7 +202,7 @@ class TestCommandLine:
             "--target-service-list",
             "tests/layoutdesign/tar_ser_list.txt",
             "--design-engine",
-            "test_plugin000",
+            "sample_design_engine000",
         ]
 
         resp_dict = {
@@ -182,7 +216,7 @@ class TestCommandLine:
             "common.layoutdesign_mgr.LayoutDesignMgr.request_design",
             return_value=resp_dict,
         )
-        mocker.patch.object(Plugin, "get_design_engines", return_value=["test_plugin000"])
+        mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine000"])
 
         with pytest.raises(SystemExit) as e:
             layoutdesign.main()
@@ -200,22 +234,24 @@ class TestCommandLine:
         # Arguments passed to request_design
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "test_plugin000"
+        assert mo.call_args[0][6] == "sample_design_engine000"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_command_req_normal_case_not_exists_design_engine(self, config_file_backup, mocker, capfd):
+        # specify --design-engine that does not exist
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         sys.argv = [
@@ -228,7 +264,7 @@ class TestCommandLine:
             "--target-service-list",
             "tests/layoutdesign/tar_ser_list.txt",
             "--design-engine",
-            "test_plugin",
+            "sample_design_engine_01",
         ]
 
         resp_dict = {
@@ -297,20 +333,21 @@ class TestCommandLine:
         # Arguments passed to request_design
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is True
-        # partialDesign is True or --overall-design is not specified
         assert mo.call_args[0][8] is True
+        # partialDesign is True or --overall-design is not specified
+        assert mo.call_args[0][9] is True
 
         # TEST2
         # --no-condition is not specified
@@ -350,20 +387,21 @@ class TestCommandLine:
         # Arguments passed to request_design
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_command_req_normal_case_specified_overall_design(self, config_file_backup, mocker):
         # TEST1
@@ -405,20 +443,21 @@ class TestCommandLine:
         # Arguments passed to request_design
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
-        # partialDesign is True or --overall-design is not specified
         assert mo.call_args[0][8] is False
+        # partialDesign is True or --overall-design is not specified
+        assert mo.call_args[0][9] is False
 
         # TEST2
         # --overall-design is not specified
@@ -458,20 +497,21 @@ class TestCommandLine:
         # Arguments passed to request_design
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_add_arguments_normal_case_not_specified_service_list(self, config_file_backup, mocker):
         # --service-list is not specified
@@ -511,20 +551,21 @@ class TestCommandLine:
 
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2] == []
+        assert mo.call_args[0][3] == []
         # --target-service-list
-        assert mo.call_args[0][3][0]["description"] == "<description>"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_add_arguments_normal_case_not_specified_target_service_list(self, config_file_backup, mocker):
         # --target-service-list is not specified
@@ -564,23 +605,24 @@ class TestCommandLine:
 
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
+        assert mo.call_args[0][3][0]["description"] == "<description>"
         # --target-service-list
-        assert mo.call_args[0][3] == []
+        assert mo.call_args[0][4] == []
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_add_arguments_normal_case_not_specified_request_resource(self, config_file_backup, mocker):
-        # --service-list is not specified
+        # --request-resource is not specified
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         sys.argv = [
@@ -617,20 +659,21 @@ class TestCommandLine:
 
         # --request-resource
         assert mo.call_args[0][1] == []
+        assert mo.call_args[0][2] == {}
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == ""
+        assert mo.call_args[0][5] == ""
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_command_req_error_case_returned_500_error(self, config_file_backup, mocker, capfd):
         # return value of request_design() is non-zer
@@ -939,20 +982,75 @@ class TestCommandLine:
 
         # --request-resource
         assert mo.call_args[0][1] == []
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
+
+    def test_command_req_error_case_not_exists_colocate_groups(self, config_file_backup, capfd, mocker):
+        # The key colocateGroups is missing in the file specified with --request-resource
+        shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
+        shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
+        sys.argv = [
+            "layoutdesign",
+            "request",
+            "--request-resource",
+            "tests/layoutdesign/req_res_no_colocateGroups.txt",
+            "--service-list",
+            "tests/layoutdesign/ser_list.txt",
+            "--target-service-list",
+            "tests/layoutdesign/tar_ser_list.txt",
+        ]
+
+        resp_dict = {
+            "return_value": 0,
+            "status_code": 202,
+            "error_code": "error_code_data",
+            "error_message": "error_message_data",
+            "designID": "xxxxxxxxx",
+        }
+        mo = mocker.patch(
+            "common.layoutdesign_mgr.LayoutDesignMgr.request_design",
+            return_value=resp_dict,
+        )
+        mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine"])
+
+        with pytest.raises(SystemExit) as e:
+            layoutdesign.main()
+        # Return value is 0
+        assert e.value.code == 0
+
+        # The number of times request_design has been called
+        assert mo.call_count == 1
+
+        # --request-resource
+        assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2] == {}
+        # --service-list
+        assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
+        # requestID
+        assert mo.call_args[0][5] == "AAAAA"
+        # --design-engine
+        assert mo.call_args[0][6] == "sample_design_engine"
+        # --resouce-group-engine
+        assert mo.call_args[0][7] is None
+        # --no-condition
+        assert mo.call_args[0][8] is False
+        # partialDesign is True or --overall-design is not specified
+        assert mo.call_args[0][9] is True
 
     def test_command_req_error_case_not_exists_requestID(self, config_file_backup, capfd, mocker):
         # The key requestID is missing in the file specified with --request-resource
@@ -992,20 +1090,21 @@ class TestCommandLine:
 
         # --request-resource
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "<denyGroups ID>"
         # --service-list
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # --target-service-list
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # --target-service-list
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # requestID
-        assert mo.call_args[0][4] == ""
+        assert mo.call_args[0][5] == ""
         # --design-engine
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_command_req_error_case_not_string_requestID(self, config_file_backup, capfd):
         # The requestId in the file specified with --request-resource is not a string
@@ -1092,6 +1191,31 @@ class TestCommandLine:
         assert out == ""
         # Check the contents of the standard error output
         assert err == "E20001: Invalid value is specified for serviceSetRequestResources.\n"
+
+    def test_command_req_error_case_invalid_denygroups_name(self, config_file_backup, capfd):
+        # The name of denyGroups in the file specified with --request-resource is not a string
+        shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
+        shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
+        sys.argv = [
+            "layoutdesign",
+            "request",
+            "--request-resource",
+            "tests/layoutdesign/req_res_denyGroups_name_is_not_string.txt",
+            "--service-list",
+            "tests/layoutdesign/ser_list.txt",
+            "--target-service-list",
+            "tests/layoutdesign/tar_ser_list.txt",
+        ]
+        with pytest.raises(SystemExit) as e:
+            layoutdesign.main()
+        # Return value is 1
+        assert e.value.code == 1
+
+        out, err = capfd.readouterr()
+        # There is no standard output
+        assert out == ""
+        # Check the contents of the standard error output
+        assert err == "E20001: Invalid value is specified for colocateGroups.\n"
 
     def test_command_req_error_case_invalid_service_list(self, config_file_backup, capfd):
         # The serviceName in the file specified with --service-list is not a string
@@ -2236,7 +2360,7 @@ class TestCommandLine:
             "layoutdesign",
             "get",
             "--design-engine",
-            "test_plugin000",
+            "sample_design_engine000",
         ]
         resp_dict = {
             "return_value": 0,
@@ -2253,7 +2377,7 @@ class TestCommandLine:
             "common.layoutdesign_mgr.LayoutDesignMgr.get_design",
             return_value=resp_dict,
         )
-        mocker.patch.object(Plugin, "get_design_engines", return_value=["test_plugin000"])
+        mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine000"])
 
         with pytest.raises(SystemExit) as e:
             layoutdesign.main()
@@ -2273,7 +2397,7 @@ class TestCommandLine:
         assert mo.call_count == 1
         # The arguments passed to get_design
         # --design-engine
-        assert mo.call_args[0][1] == "test_plugin000"
+        assert mo.call_args[0][1] == "sample_design_engine000"
         # --design-id
         assert mo.call_args[0][2] is None
         # --fields
@@ -2295,7 +2419,7 @@ class TestCommandLine:
             "layoutdesign",
             "get",
             "--design-engine",
-            "test_plugin",
+            "sample_design_engine_01",
         ]
         mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine"])
 
@@ -2405,7 +2529,7 @@ class TestCommandLine:
             "--design-id",
             "1a2b3c",
             "--design-engine",
-            "test_plugin000",
+            "sample_design_engine000",
         ]
         resp_dict = {
             "return_value": 0,
@@ -2420,7 +2544,7 @@ class TestCommandLine:
             return_value=resp_dict,
         )
 
-        mocker.patch.object(Plugin, "get_design_engines", return_value=["test_plugin000"])
+        mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine000"])
 
         with pytest.raises(SystemExit) as e:
             layoutdesign.main()
@@ -2437,7 +2561,7 @@ class TestCommandLine:
         assert mo.call_count == 1
         # The arguments passed to put_design
         # --design-engine
-        assert mo.call_args[0][1] == "test_plugin000"
+        assert mo.call_args[0][1] == "sample_design_engine000"
         # --design-id
         assert mo.call_args[0][2] == "1a2b3c"
 
@@ -2488,7 +2612,7 @@ class TestCommandLine:
             "--design-id",
             "1a2b3c",
             "--design-engine",
-            "test_plugin",
+            "sample_design_engine_01",
         ]
 
         mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine"])
@@ -2598,7 +2722,7 @@ class TestCommandLine:
             "--design-id",
             "1a2b3c",
             "--design-engine",
-            "test_plugin000",
+            "sample_design_engine000",
         ]
         resp_dict = {
             "return_value": 0,
@@ -2611,7 +2735,7 @@ class TestCommandLine:
             return_value=resp_dict,
         )
 
-        mocker.patch.object(Plugin, "get_design_engines", return_value=["test_plugin000"])
+        mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine000"])
 
         with pytest.raises(SystemExit) as e:
             layoutdesign.main()
@@ -2628,7 +2752,7 @@ class TestCommandLine:
         assert mo.call_count == 1
         # The arguments passed to delete_design
         # --design-engine
-        assert mo.call_args[0][1] == "test_plugin000"
+        assert mo.call_args[0][1] == "sample_design_engine000"
         # --design-id
         assert mo.call_args[0][2] == "1a2b3c"
 
@@ -2642,7 +2766,7 @@ class TestCommandLine:
             "--design-id",
             "1a2b3c",
             "--design-engine",
-            "test_plugin",
+            "sample_design_engine_01",
         ]
 
         mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine"])

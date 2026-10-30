@@ -46,6 +46,7 @@ from common.exceptions import PluginProcessException
 from common.layoutdesign_mgr import LayoutDesignMgr
 from common.logger import Logger
 from common.plugin import Plugin
+from common.schemas.colocateGroups_schema import colocateGroups as colocateGroups_schema
 from common.schemas.fields_schema import fields as fields_schema
 from common.schemas.resourceGroupIDs_schema import resourceGroupIDs as resourceGroupIDs_schema
 from common.schemas.services_schema import services as services_schema
@@ -65,7 +66,7 @@ JSON_RESPONSE_HEADERS = {
 
 
 class RequestData(BaseModel):
-    """Data model to store resourceGroupIDs, serviceSetRequestResources, and services
+    """Data model to store resourceGroupIDs, serviceSetRequestResources, colocateGroups, and services
 
     Args:
         BaseModel (object): A base class for creating Pydantic models.
@@ -76,6 +77,7 @@ class RequestData(BaseModel):
     noCondition: bool = False
     partialDesign: bool = True
     serviceSetRequestResources: list = []
+    colocateGroups: dict = {}
     services: list = []
     targetServices: list = []
 
@@ -269,6 +271,30 @@ def _check_design_engine_in_plugin(plugin: object, logger: object, design_engine
 
 
 @app.get(
+    BASEURL + "layout-designs/design-engines",
+    response_class=JSONResponse,
+)
+def get_design_engines():
+    """Retrieve available design engine metadata.
+
+    Returns:
+        JSONResponse: JSON response
+    """
+    logger.info("get_design_engines() is called.")
+
+    result = plugin.get_design_engines_info(configs.plugin_configs["default"])
+
+    logger.info("get_design_engines() was successful.")
+    logger.debug_body(f"get_design_engines() was successful. result: {result}")
+
+    return JSONResponse(
+        status_code=HTTPStatus.OK.value,
+        content=result,
+        headers=JSON_RESPONSE_HEADERS,
+    )
+
+
+@app.get(
     BASEURL + "layout-designs",
     response_class=JSONResponse,
 )
@@ -353,7 +379,7 @@ def get_all_design(
         )
 
     logger.info("get_all_design() was successful.")
-    logger.debug(f'resp_dict["result"]: {resp_dict["result"]}')
+    logger.debug_body(f'get_all_design() was successful. resp_dict["result"]: {resp_dict["result"]}')
 
     return JSONResponse(
         status_code=resp_dict["status_code"],
@@ -408,7 +434,7 @@ def get_design(designID: str, designEngine: str = Query(None)):
         )
 
     logger.info(f"get_design() was successful. designID = {designID}")
-    logger.debug(f'resp_dict["result"]: {resp_dict["result"]}')
+    logger.debug_body(f'get_design() was successful. designID = {designID}, resp_dict["result"]: {resp_dict["result"]}')
 
     content_data = resp_dict["result"].copy()
     content_data["designID"] = designID
@@ -430,7 +456,8 @@ def post_design(requestdata: RequestData, designEngine: str = Query(None)):
     Returns:
         JSONResponse: JSON response include design ID.
     """
-    logger.info(f"post_design() is called. request param requestdata: {requestdata}, designEngine: {designEngine}")
+    logger.info(f"post_design() is called. designEngine: {designEngine}")
+    logger.info_body(f"post_design() is called. designEngine: {designEngine}, request param requestdata: {requestdata}")
 
     # Validate input information
     try:
@@ -478,6 +505,23 @@ def post_design(requestdata: RequestData, designEngine: str = Query(None)):
             },
             headers=JSON_RESPONSE_HEADERS,
         )
+    try:
+        if requestdata.colocateGroups:
+            validate(requestdata.colocateGroups, colocateGroups_schema)
+    except Exception as err:
+        logger.error(
+            "E20001: Invalid value is specified for colocateGroups.",
+            stack_info=False,
+        )
+        logger.error(str(err))
+        return JSONResponse(
+            status_code=HTTPStatus.BAD_REQUEST.value,
+            content={
+                "code": "E20001",
+                "message": "Invalid value is specified for colocateGroups.",
+            },
+            headers=JSON_RESPONSE_HEADERS,
+        )
 
     try:
         if requestdata.resourceGroupIDs:
@@ -505,6 +549,7 @@ def post_design(requestdata: RequestData, designEngine: str = Query(None)):
     resp_dict = ldm.request_design(
         plugin,
         requestdata.serviceSetRequestResources,
+        requestdata.colocateGroups,
         requestdata.services,
         requestdata.targetServices,
         requestdata.requestID,
@@ -605,7 +650,10 @@ def put_design(designID: str, action: Optional[str] = None, designEngine: str = 
         )
 
     logger.info(f"put_design() was successful. designID: {designID}, action: {action}")
-    logger.debug(f'resp_dict["result"]: {resp_dict["result"]}')
+    logger.debug_body(
+        f"put_design() was successful. designID: {designID}, action: {action},"
+        f" resp_dict['result']: {resp_dict['result']}"
+    )
 
     return JSONResponse(
         status_code=resp_dict["status_code"],

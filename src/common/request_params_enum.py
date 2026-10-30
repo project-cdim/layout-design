@@ -34,7 +34,7 @@ class RequestParams(Enum):
     # Option flags used when making design requests
     OPTION_FLAGS = 5
 
-    # List of resource amounts required by the service set
+    # List of resource amounts required by the service set, which includes colocate groups.
     SERVICE_SET_REQUEST_RESOURCES = 6
 
     # List of service information

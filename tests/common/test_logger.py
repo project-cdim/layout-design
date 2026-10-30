@@ -80,7 +80,7 @@ class TestMicrosecondFormatter:
 
 
 class TestLogger:
-    """Test for Logger"""
+    """Test for Logger. (layout_design)"""
 
     TEST_CONFIG = {
         "version": 1,
@@ -102,9 +102,17 @@ class TestLogger:
                 "formatter": "standard",
                 "stream": "ext://sys.stdout",
             },
+            "body": {
+                "class": "logging.FileHandler",
+                "level": "DEBUG",
+                "formatter": "standard",
+                "filename": "test_body.log",  # Log file for testing.
+                "encoding": "utf-8",
+            },
         },
         "loggers": {
-            "layout_design": {"level": "DEBUG", "handlers": ["file", "console"]}
+            "layout_design": {"level": "DEBUG", "handlers": ["file", "console"]},
+            "layout_design_body": {"level": "DEBUG", "handlers": ["body"]},
         },  # Use DEBUG logging level during testing.
     }
 
@@ -121,6 +129,13 @@ class TestLogger:
         if os.path.exists("test.log"):
             os.remove("test.log")
 
+        for handler in logger._body_logger.handlers[:]:
+            handler.close()
+            logger._body_logger.removeHandler(handler)
+
+        if os.path.exists("test_body.log"):
+            os.remove("test_body.log")
+
     def assert_log_structure(self, log_dict, message):
         """Helper function to verify the basic structure of log output."""
         assert "file" in log_dict
@@ -134,10 +149,19 @@ class TestLogger:
         logger._logger.addHandler(handler)
         return stream, handler
 
+    def capture_body_output(self, logger):
+        """Helper function to capture log output."""
+        stream = io.StringIO()
+        handler = logging.StreamHandler(stream)
+        logger._body_logger.addHandler(handler)
+        return stream, handler
+
     def test_logger_initialization(self, logger):
         """Verify that the logger attribute of the Logger class is a logging.Logger instance."""
         assert hasattr(logger, "_logger")
         assert isinstance(logger._logger, logging.Logger)
+        assert hasattr(logger, "_body_logger")
+        assert isinstance(logger._body_logger, logging.Logger)
 
     def test_appLogToJson_no_stacktrace(self, logger):
         """Verify that the _appLogToJson method generates a properly formatted JSON log message without a stack trace."""
@@ -188,6 +212,24 @@ class TestLogger:
             assert "stacktrace" not in log_dict
         assert log_dict["message"] == message
 
+    @pytest.mark.parametrize("stack_info", [True, False])
+    def test_process_log_body_stack_info(self, logger, stack_info):
+        """Verify that _process_log_body generates logs with or without a stack trace depending on the stack_info argument."""
+        stream, handler = self.capture_body_output(logger)
+        message = f"Test message with stack_info = {stack_info}"
+        level = logging.DEBUG
+
+        logger._process_log_body(level, message, stack_info=stack_info)
+        handler.flush()
+        json_output = stream.getvalue().strip()
+        log_dict = json.loads(json_output)
+
+        if stack_info:
+            assert "stacktrace" in log_dict
+        else:
+            assert "stacktrace" not in log_dict
+        assert log_dict["message"] == message
+
     @pytest.mark.parametrize(
         "log_level",
         [
@@ -211,6 +253,29 @@ class TestLogger:
         log_dict = json.loads(log_line)
         assert log_dict["message"] == message
 
+    @pytest.mark.parametrize(
+        "log_level",
+        [
+            "debug",
+            "info",
+            "warning",
+            "error",
+            "critical",
+        ],
+    )
+    def test_body_levels(self, logger, log_level):
+        """Test to verify that each logging level functions correctly for body logger."""
+        stream, handler = self.capture_body_output(logger)
+        message = f"{log_level.capitalize()} message"
+
+        getattr(logger, f"{log_level}_body")(message)
+        handler.flush()
+        log_line = stream.getvalue().strip()
+
+        assert log_line != "", "No log output was generated"
+        log_dict = json.loads(log_line)
+        assert log_dict["message"] == message
+
     def test_log_file_output(self, logger):
         """Verify that logs are output to the log file."""
         log_message = "Test log message to file"
@@ -218,6 +283,24 @@ class TestLogger:
 
         logger.info(log_message)
         for handler in logger._logger.handlers:
+            if isinstance(handler, logging.FileHandler):
+                handler.flush()
+
+        assert os.path.exists(log_file)
+
+        with open(log_file, "r", encoding="utf-8") as f:
+            log_content = f.read()
+            assert re.search(
+                r"\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}\.\d{6} INFO .*" + re.escape(log_message), log_content
+            )
+
+    def test_body_file_output(self, logger):
+        """Verify that logs are output to the log file."""
+        log_message = "Test log message to file"
+        log_file = "test_body.log"
+
+        logger.info_body(log_message)
+        for handler in logger._body_logger.handlers:
             if isinstance(handler, logging.FileHandler):
                 handler.flush()
 

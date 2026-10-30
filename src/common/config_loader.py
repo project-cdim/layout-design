@@ -14,6 +14,7 @@
 """Loading configuration file.
 Define a class to load configuration files.
 """
+
 import os
 
 from jsonschema import validate
@@ -32,12 +33,16 @@ FILE_FILENAME = "/var/log/cdim/app_layout_design.log"
 FILE_MAXBYTES = 300000000
 FILE_BACKUP_COUNT = 12
 FILE_ENCODING = "utf-8"
+BODY_FILENAME = "/var/log/cdim/app_layout_design_body.log"
+BODY_MAXBYTES = 300000000
+BODY_BACKUP_COUNT = 12
 CONSOLE_CLASS = "logging.StreamHandler"
 CONSOLE_LEVEL = "INFO"
 CONSOLE_FORMATTER = "standard"
 CONSOLE_STREAM = "ext://sys.stdout"
 LOGGER_LEVEL = "INFO"
 LOGGER_HANDLERS = ["file"]
+LOGGER_HANDLERS_BODY = ["body"]
 API_TIMEOUT_DEFAULT = 60
 RETRY_INTERVAL_DEFAULT = 2
 RETRY_MAX_COUNT_DEFAULT = 4
@@ -63,15 +68,29 @@ class LogConfigLoader(config.BaseConfig):
             handlers = self._config.get("handlers", {})
             if handlers is None:
                 handlers = {}
+            # handlers.file
             file = handlers.get("file", {})
             if file is None:
                 file = {}
+            # handlers.file.filename
             filename = file.get("filename", FILE_FILENAME)
             if not filename:
                 raise FileNotFoundError("Log filename is empty or None. Please set a valid file path.")
             log_dir = os.path.dirname(filename)
             if log_dir and not os.path.isdir(log_dir):
                 raise FileNotFoundError(f"Directory not found at path: {log_dir}")
+
+            # handlers.body
+            body = handlers.get("body", {})
+            if body is None:
+                body = {}
+            # handlers.body.filename
+            body_filename = body.get("filename", BODY_FILENAME)
+            if not body_filename:
+                raise FileNotFoundError("Log filename is empty or None. Please set a valid file path.")
+            body_log_dir = os.path.dirname(body_filename)
+            if body_log_dir and not os.path.isdir(body_log_dir):
+                raise FileNotFoundError(f"Directory not found at path: {body_log_dir}")
         except Exception as e:
             raise Exception("E20004: " + ErrMsg.E20004.format(log_config_file) + " " + str(e))
 
@@ -80,8 +99,15 @@ class LogConfigLoader(config.BaseConfig):
         self.log_configs = {
             "version": self._config.get("version"),
             "formatters": {"standard": self._get_formatter_config()},
-            "handlers": {"file": self._get_file_handler_config(), "console": self._get_console_handler_config()},
-            "loggers": {"layout_design": self._get_logger_config()},
+            "handlers": {
+                "file": self._get_file_handler_config(),
+                "console": self._get_console_handler_config(),
+                "body": self._get_body_handler_config(),
+            },
+            "loggers": {
+                "layout_design": self._get_logger_config("layout_design", LOGGER_HANDLERS),
+                "layout_design_body": self._get_logger_config("layout_design_body", LOGGER_HANDLERS_BODY),
+            },
         }
 
     def _get_formatter_config(self):
@@ -124,15 +150,31 @@ class LogConfigLoader(config.BaseConfig):
         console_configs["stream"] = console_configs.get("stream", CONSOLE_STREAM)
         return console_configs
 
-    def _get_logger_config(self):
+    def _get_body_handler_config(self):
+        handler = self._config.get("handlers", {})
+        if handler is None:
+            handler = {}
+        body_configs = handler.get("body", {})
+        if body_configs is None:
+            body_configs = {}
+        body_configs["class"] = body_configs.get("class", FILE_CLASS)
+        body_configs["level"] = body_configs.get("level", FILE_LEVEL)
+        body_configs["formatter"] = body_configs.get("formatter", FILE_FORMATTER)
+        body_configs["filename"] = body_configs.get("filename", BODY_FILENAME)
+        body_configs["maxBytes"] = body_configs.get("maxBytes", BODY_MAXBYTES)
+        body_configs["backupCount"] = body_configs.get("backupCount", BODY_BACKUP_COUNT)
+        body_configs["encoding"] = body_configs.get("encoding", FILE_ENCODING)
+        return body_configs
+
+    def _get_logger_config(self, logger_name, default_handlers):
         loggers = self._config.get("loggers", {})
         if loggers is None:
             loggers = {}
-        logger_configs = loggers.get("layout_design", {})
+        logger_configs = loggers.get(logger_name, {})
         if logger_configs is None:
             logger_configs = {}
         logger_configs["level"] = logger_configs.get("level", LOGGER_LEVEL)
-        logger_configs["handlers"] = logger_configs.get("handlers", LOGGER_HANDLERS)
+        logger_configs["handlers"] = logger_configs.get("handlers", default_handlers)
         return logger_configs
 
 

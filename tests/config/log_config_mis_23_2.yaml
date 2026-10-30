@@ -1,0 +1,7 @@
+---
+version: 1
+handlers:
+  file:
+    filename: "./app_layout_design.log"
+  body:
+    filename: /var/log/cdim/app_layout_design_body.log

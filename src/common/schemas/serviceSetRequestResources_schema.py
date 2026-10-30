@@ -40,8 +40,23 @@ serviceSetRequestResources = {
                         "serviceName": {
                             "type": "string",
                         },
+                        "colocateDenyGroupIDs": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                        "colocateRequireInstancesGroupIDs": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                        "shareServiceSet": {
+                            "type": "boolean",
+                        },
                         "shareService": {
                             "type": "boolean",
+                        },
+                        "colocateAllowInstancesGroupIDs": {
+                            "type": "array",
+                            "items": {"type": "string"},
                         },
                         "resource": {
                             "type": "object",

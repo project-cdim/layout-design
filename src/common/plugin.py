@@ -202,3 +202,28 @@ class Plugin:
             result_design_engines.append(obj.design_engine)
 
         return result_design_engines
+
+    def get_design_engines_info(self, default_design_engine: str):
+        """Get design engine metadata for API and CLI responses.
+
+        Args:
+            default_design_engine (str): Default design engine name
+
+        Returns:
+            dict: Design engine metadata
+        """
+        result_design_engines = []
+        for obj in self.objs:
+            description = getattr(obj, "description", "")
+            result_design_engines.append(
+                {
+                    "name": obj.design_engine,
+                    "description": description,
+                }
+            )
+
+        return {
+            "count": len(result_design_engines),
+            "defaultDesignEngine": default_design_engine,
+            "designEngines": result_design_engines,
+        }

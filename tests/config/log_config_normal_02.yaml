@@ -18,7 +18,18 @@ handlers:
     level: DEBUG
     formatter: stand
     stream: aaa
+  body:
+    class: logging.StreamHandler
+    level: DEBUG
+    formatter: stand
+    filename: "./layout_design_body.log"
+    maxBytes: 300000001
+    backupCount: 10
+    encoding: "aaa"
 loggers:
   layout_design:
+    level: DEBUG
+    handlers: [console]
+  layout_design_body:
     level: DEBUG
     handlers: [console]

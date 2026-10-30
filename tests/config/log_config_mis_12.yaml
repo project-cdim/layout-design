@@ -10,15 +10,26 @@ handlers:
     level: INFO
     formatter: standard
     filename: "./app_layout_design.log"
-    maxBytes: 300000000
-    backupCount: "aaa"
+    maxBytes: "aaa"
+    backupCount: 12
     encoding: "utf-8"
   console:
     class: logging.StreamHandler
     level: INFO
     formatter: standard
     stream: ext://sys.stdout
+  body:
+    class: logging.handlers.RotatingFileHandler
+    level: INFO
+    formatter: standard
+    filename: "./app_layout_design_body.log"
+    maxBytes: 300000000
+    backupCount: 12
+    encoding: "utf-8"
 loggers:
   layout_design:
     level: INFO
     handlers: [file]
+  layout_design_body:
+    level: INFO
+    handlers: [body]

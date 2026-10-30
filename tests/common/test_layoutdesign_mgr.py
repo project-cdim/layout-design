@@ -115,7 +115,7 @@ class TestLayoutDesignMgr:
 
     def test_get_design_normal_case_COMPLETED(self, setup, mocker):
         test_response = {"status": "COMPLETED", "data": "result"}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_query_params = {}
         test_plugin = Plugin(BaseDesignEnginePlugin)
@@ -138,7 +138,7 @@ class TestLayoutDesignMgr:
 
     def test_get_design_normal_case_IN_PROGRESS(self, setup, mocker):
         test_response = {"status": "IN_PROGRESS", "data": None}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_design", return_value=test_response)
@@ -159,7 +159,7 @@ class TestLayoutDesignMgr:
 
     def test_get_design_normal_case_FAILED(self, setup, mocker):
         test_response = {"status": "FAILED", "data": None}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_design", return_value=test_response)
@@ -179,7 +179,7 @@ class TestLayoutDesignMgr:
 
     def test_get_design_normal_case_none_design_id(self, setup, mocker):
         test_response = {"count": 0, "totalCount": 0, "designs": []}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = None
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_all_design", return_value=test_response)
@@ -216,7 +216,7 @@ class TestLayoutDesignMgr:
     )
     def test_get_design_normal_case_specify_fields(self, setup, mocker, data1, data2):
         test_response = {"status": "COMPLETED", "data": "result"}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_all_design", return_value=test_response)
         test_layout_design_mgr = LayoutDesignMgr(configs=self.test_configs, logger=self.test_logger)
@@ -242,7 +242,7 @@ class TestLayoutDesignMgr:
     )
     def test_get_design_normal_case_specify_limit(self, setup, mocker, limit_data, data2):
         test_response = {"status": "COMPLETED", "data": "result"}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_all_design", return_value=test_response)
         test_layout_design_mgr = LayoutDesignMgr(configs=self.test_configs, logger=self.test_logger)
@@ -270,7 +270,7 @@ class TestLayoutDesignMgr:
     )
     def test_get_design_normal_case_specify_offset(self, setup, mocker, offset_data, data2):
         test_response = {"status": "COMPLETED", "data": "result"}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_all_design", return_value=test_response)
         test_layout_design_mgr = LayoutDesignMgr(configs=self.test_configs, logger=self.test_logger)
@@ -298,7 +298,7 @@ class TestLayoutDesignMgr:
     )
     def test_get_design_normal_case_specify_sort_by(self, setup, mocker, sort_by_data, data2):
         test_response = {"status": "COMPLETED", "data": "result"}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_all_design", return_value=test_response)
         test_layout_design_mgr = LayoutDesignMgr(configs=self.test_configs, logger=self.test_logger)
@@ -326,7 +326,7 @@ class TestLayoutDesignMgr:
     )
     def test_get_design_normal_case_specify_order_by(self, setup, mocker, order_by_data, data2):
         test_response = {"status": "COMPLETED", "data": "result"}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_all_design", return_value=test_response)
         test_layout_design_mgr = LayoutDesignMgr(configs=self.test_configs, logger=self.test_logger)
@@ -442,7 +442,7 @@ class TestLayoutDesignMgr:
     )
     def test_get_design_normal_case_specify_status(self, setup, mocker, status_data, data2):
         test_response = {"status": "COMPLETED", "data": "result"}
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "get_all_design", return_value=test_response)
         test_layout_design_mgr = LayoutDesignMgr(configs=self.test_configs, logger=self.test_logger)
@@ -465,7 +465,7 @@ class TestLayoutDesignMgr:
         assert mo.call_args[0][6] == data2  # "status"
 
     def test_get_design_error_case_400_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(
@@ -483,12 +483,12 @@ class TestLayoutDesignMgr:
         assert resp_dict["status_code"] == 400
         assert resp_dict["error_code"] == "E20009"
         assert (
-            "Error was returned from test_plugin. Error was returned from design engine. Bad request: bad request."
+            "Error was returned from sample_design_engine_01. Error was returned from design engine. Bad request: bad request."
             == resp_dict["error_message"]
         )
 
     def test_get_design_error_case_404_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(
@@ -508,13 +508,13 @@ class TestLayoutDesignMgr:
         assert resp_dict["status_code"] == 404
         assert resp_dict["error_code"] == "E20009"
         assert (
-            "Error was returned from test_plugin. "
+            "Error was returned from sample_design_engine_01. "
             "Error was returned from design engine. Design ID not found: Design ID not found."
             == resp_dict["error_message"]
         )
 
     def test_get_design_error_case_500_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(Plugin, "get_design", side_effect=PluginProcessException("ConnectionError.", 500))
@@ -527,10 +527,10 @@ class TestLayoutDesignMgr:
         assert resp_dict["return_value"] == 9
         assert resp_dict["status_code"] == 500
         assert resp_dict["error_code"] == "E20009"
-        assert "Error was returned from test_plugin. ConnectionError." == resp_dict["error_message"]
+        assert "Error was returned from sample_design_engine_01. ConnectionError." == resp_dict["error_message"]
 
     def test_get_design_error_case_other_Exception_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(Plugin, "get_design", side_effect=Exception("other error."))
@@ -543,10 +543,11 @@ class TestLayoutDesignMgr:
         assert resp_dict["return_value"] == 9
         assert resp_dict["status_code"] == 500
         assert resp_dict["error_code"] == "E20009"
-        assert "Error was returned from test_plugin." == resp_dict["error_message"]
+        assert "Error was returned from sample_design_engine_01." == resp_dict["error_message"]
 
     def test_request_design_normal_case_design_id(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -557,7 +558,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -596,6 +597,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -612,7 +614,7 @@ class TestLayoutDesignMgr:
         assert mo.call_count == 1
         # Verify the arguments passed to request_design
         # Verify the value of engine_name
-        assert mo.call_args[0][0] == "test_plugin"
+        assert mo.call_args[0][0] == "sample_design_engine_01"
         assert sorted(mo.call_args[0][1]["targetNodeIDs"]) == ["1", "2", "3"]
         assert mo.call_args[0][1]["nodes"][0]["resources"][0]["device"]["deviceID"] == "string"
         assert mo.call_args[0][1]["resources"][0]["device"]["deviceID"] == "string"
@@ -620,6 +622,7 @@ class TestLayoutDesignMgr:
         assert mo.call_args[0][1]["partialDesign"] is True
         assert mo.call_args[0][1]["designAllNodes"] is False
         assert mo.call_args[0][1]["serviceSetRequestResources"] == []
+        assert mo.call_args[0][1]["colocateGroups"] == {}
         assert mo.call_args[0][1]["services"][0]["id"] == "1"
         assert mo.call_args[0][1]["requestID"] == "3jdsjalkduf1jfdoiaajlsadai"
         assert (
@@ -641,6 +644,7 @@ class TestLayoutDesignMgr:
     )
     def test_request_design_normal_case_specified_request_params01(self, httpserver: HTTPServer, setup, mocker, data1):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -652,7 +656,7 @@ class TestLayoutDesignMgr:
         test_resource_group_id = []
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = data1
         test_plugin = Plugin(BaseDesignEnginePlugin)
@@ -681,6 +685,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -696,7 +701,7 @@ class TestLayoutDesignMgr:
         # The number of times request_design was called
         assert mo.call_count == 1
         # Verify the arguments passed to request_design
-        assert mo.call_args[0][0] == "test_plugin"
+        assert mo.call_args[0][0] == "sample_design_engine_01"
         assert "targetNodeIDs" not in mo.call_args[0][1]
         assert "nodes" not in mo.call_args[0][1]
         assert "resources" not in mo.call_args[0][1]
@@ -706,6 +711,7 @@ class TestLayoutDesignMgr:
         assert mo.call_args[0][1]["designAllNodes"] is False
         assert mo.call_args[0][1]["serviceSetRequestResources"] == []
         assert mo.call_args[0][1]["services"][0]["id"] == "1"
+        assert mo.call_args[0][1]["colocateGroups"] == {}
         assert (
             mo.call_args[0][1]["policies"]["nodeConfigurationPolicy"]["hardwareConnectionsLimit"]["cpu"]["maxNum"] == 5
         )
@@ -725,6 +731,7 @@ class TestLayoutDesignMgr:
     )
     def test_request_design_normal_case_specified_request_params02(self, httpserver: HTTPServer, setup, mocker, data1):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -736,7 +743,7 @@ class TestLayoutDesignMgr:
         test_resource_group_id = []
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = data1
         test_plugin = Plugin(BaseDesignEnginePlugin)
@@ -765,6 +772,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -780,7 +788,7 @@ class TestLayoutDesignMgr:
         # The number of times request_design was called
         assert mo.call_count == 1
         # Verify the arguments passed to request_design
-        assert mo.call_args[0][0] == "test_plugin"
+        assert mo.call_args[0][0] == "sample_design_engine_01"
         assert sorted(mo.call_args[0][1]["targetNodeIDs"]) == ["1", "2", "3"]
         assert mo.call_args[0][1]["nodes"][0]["resources"][0]["device"]["deviceID"] == "string"
         assert mo.call_args[0][1]["resources"][0]["device"]["deviceID"] == "string"
@@ -788,12 +796,14 @@ class TestLayoutDesignMgr:
         assert "partialDesign" not in mo.call_args[0][1]
         assert "designAllNodes" not in mo.call_args[0][1]
         assert "serviceSetRequestResources" not in mo.call_args[0][1]
+        assert "colocateGroups" not in mo.call_args[0][1]
         assert "services" not in mo.call_args[0][1]
         assert "policies" not in mo.call_args[0][1]
         assert mo.call_args[0][1]["requestID"] == "3jdsjalkduf1jfdoiaajlsadai"
 
     def test_request_design_normal_case_partial_design_false(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -804,7 +814,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = False
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -843,6 +853,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -859,7 +870,7 @@ class TestLayoutDesignMgr:
         assert mo.call_count == 1
         # Verify the arguments passed to request_design
         # Verify the value of engine_name
-        assert mo.call_args[0][0] == "test_plugin"
+        assert mo.call_args[0][0] == "sample_design_engine_01"
         assert sorted(mo.call_args[0][1]["targetNodeIDs"]) == []
         assert mo.call_args[0][1]["nodes"][0]["resources"][0]["device"]["deviceID"] == "string"
         assert mo.call_args[0][1]["resources"][0]["device"]["deviceID"] == "string"
@@ -867,6 +878,7 @@ class TestLayoutDesignMgr:
         assert mo.call_args[0][1]["partialDesign"] is False
         assert mo.call_args[0][1]["designAllNodes"] is True
         assert mo.call_args[0][1]["serviceSetRequestResources"] == []
+        assert mo.call_args[0][1]["colocateGroups"] == {}
         assert mo.call_args[0][1]["services"][1]["id"] == "2"
         assert mo.call_args[0][1]["requestID"] == "3jdsjalkduf1jfdoiaajlsadai"
         assert (
@@ -875,6 +887,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_normal_case_design_id_empty(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -885,7 +898,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = ""
         request_params_sample = [
@@ -924,6 +937,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -940,7 +954,7 @@ class TestLayoutDesignMgr:
         assert mo.call_count == 1
         # Verify the arguments passed to request_design
         # Verify the value of engine_name
-        assert mo.call_args[0][0] == "test_plugin"
+        assert mo.call_args[0][0] == "sample_design_engine_01"
         assert sorted(mo.call_args[0][1]["targetNodeIDs"]) == ["1", "2", "3"]
         assert mo.call_args[0][1]["nodes"][0]["resources"][0]["device"]["deviceID"] == "string"
         assert mo.call_args[0][1]["resources"][0]["device"]["deviceID"] == "string"
@@ -948,6 +962,7 @@ class TestLayoutDesignMgr:
         assert mo.call_args[0][1]["partialDesign"] is True
         assert mo.call_args[0][1]["designAllNodes"] is False
         assert mo.call_args[0][1]["serviceSetRequestResources"] == []
+        assert mo.call_args[0][1]["colocateGroups"] == {}
         assert mo.call_args[0][1]["services"][0]["id"] == "1"
         assert mo.call_args[0][1]["requestID"] == "3jdsjalkduf1jfdoiaajlsadai"
         assert (
@@ -956,6 +971,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_policy_manager_timeout(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -966,7 +982,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -992,6 +1008,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1011,6 +1028,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_policy_manager_json_400(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1021,7 +1039,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1049,6 +1067,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1067,6 +1086,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_policy_manager_other_400(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1077,7 +1097,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1105,6 +1125,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1123,6 +1144,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_policy_manager_500(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1133,7 +1155,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1160,6 +1182,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1179,6 +1202,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_policy_manager_response_empty(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1189,7 +1213,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1216,6 +1240,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1235,6 +1260,7 @@ class TestLayoutDesignMgr:
         self, httpserver: HTTPServer, setup, mocker
     ):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1245,7 +1271,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1272,6 +1298,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1291,6 +1318,7 @@ class TestLayoutDesignMgr:
         self, httpserver: HTTPServer, setup, mocker, connect_error_policy
     ):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1301,7 +1329,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1323,6 +1351,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1340,6 +1369,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_policy_manager_invalid_data(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1350,7 +1380,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1392,6 +1422,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1412,6 +1443,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_nodes_empty(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1422,7 +1454,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1453,6 +1485,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1473,6 +1506,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_nodes_timeout(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1483,7 +1517,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1510,6 +1544,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1527,6 +1562,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_nodes_other_500(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1537,7 +1573,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1567,6 +1603,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1584,6 +1621,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_nodes_500(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1594,7 +1632,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1624,6 +1662,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1641,6 +1680,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_nodes_response_empty(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1651,7 +1691,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1681,6 +1721,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1698,6 +1739,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_nodes_unexpected_status_code(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1708,7 +1750,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1738,6 +1780,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1755,6 +1798,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_resources_none_resources_key(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1765,7 +1809,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1803,6 +1847,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1823,6 +1868,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_resources_count_0(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1833,7 +1879,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1871,6 +1917,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1888,6 +1935,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_resources_none_count_key(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1898,7 +1946,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -1939,6 +1987,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -1959,6 +2008,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_resources_timeout(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -1969,7 +2019,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2006,6 +2056,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2023,6 +2074,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_resources_other_500(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2033,7 +2085,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2073,6 +2125,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2090,6 +2143,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_resources_500(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2100,7 +2154,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2140,6 +2194,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2157,6 +2212,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_resources_response_empty(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2167,7 +2223,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2207,6 +2263,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2224,6 +2281,7 @@ class TestLayoutDesignMgr:
 
     def test_request_desig_error_case_resources_unexpected_status_code(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2234,7 +2292,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2274,6 +2332,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2293,6 +2352,7 @@ class TestLayoutDesignMgr:
         self, httpserver: HTTPServer, setup, mocker, connect_error_configuration
     ):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2303,7 +2363,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2342,6 +2402,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2359,6 +2420,7 @@ class TestLayoutDesignMgr:
 
     def test_request_design_error_case_400_PluginProcessException(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2369,7 +2431,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         request_params_sample = [
             RequestParams.TARGET_NODE_IDS,
@@ -2412,6 +2474,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2427,11 +2490,12 @@ class TestLayoutDesignMgr:
         assert resp_dict["error_code"] == "E20009"
         assert (
             resp_dict["error_message"]
-            == "Error was returned from test_plugin. Following request body are required design engine"
+            == "Error was returned from sample_design_engine_01. Following request body are required design engine"
         )
 
     def test_request_design_error_case_500_PluginProcessException(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2442,7 +2506,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         request_params_sample = [
             RequestParams.TARGET_NODE_IDS,
@@ -2485,6 +2549,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2499,11 +2564,13 @@ class TestLayoutDesignMgr:
         assert resp_dict["status_code"] == 500
         assert resp_dict["error_code"] == "E20009"
         assert (
-            resp_dict["error_message"] == "Error was returned from test_plugin. Error was returned from design engine."
+            resp_dict["error_message"]
+            == "Error was returned from sample_design_engine_01. Error was returned from design engine."
         )
 
     def test_request_design_error_case_other_Exception(self, httpserver: HTTPServer, connect_error_design, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2514,7 +2581,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         request_params_sample = [
             RequestParams.TARGET_NODE_IDS,
@@ -2557,6 +2624,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2569,7 +2637,7 @@ class TestLayoutDesignMgr:
         assert resp_dict["return_value"] == 9
         assert resp_dict["status_code"] == 500
         assert resp_dict["error_code"] == "E20009"
-        assert resp_dict["error_message"] == "Error was returned from test_plugin."
+        assert resp_dict["error_message"] == "Error was returned from sample_design_engine_01."
 
     def test_extract_service_node_services_none(self, setup):
         test_service_list = None
@@ -2737,6 +2805,7 @@ class TestLayoutDesignMgr:
 
     def test_extract_redesign_node_normal_case_diplicated_nodeID(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "3", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2747,7 +2816,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2785,6 +2854,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2804,6 +2874,7 @@ class TestLayoutDesignMgr:
 
     def test_extract_redesign_node_normal_case_not_diplicated_nodeID(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
         ]
@@ -2813,7 +2884,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2851,6 +2922,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2870,6 +2942,7 @@ class TestLayoutDesignMgr:
 
     def test_extract_redesign_node_when_node_not_specified_in_params(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "3", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2880,7 +2953,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2907,6 +2980,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2926,6 +3000,7 @@ class TestLayoutDesignMgr:
 
     def test_extract_redesign_node_not_id_in_node_info(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "3", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -2936,7 +3011,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -2974,6 +3049,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -2993,6 +3069,7 @@ class TestLayoutDesignMgr:
 
     def test_extract_redesign_node_normal_case_services_empty(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = []
         test_target_service_list = [
             {"id": "1", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
@@ -3000,7 +3077,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -3038,6 +3115,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -3057,6 +3135,7 @@ class TestLayoutDesignMgr:
 
     def test_extract_redesign_node_normal_case_target_services_empty(self, httpserver: HTTPServer, setup, mocker):
         test_request_resource = []
+        test_colocate_groups = {}
         test_service_list = [
             {"id": "2", "instances": [{"nodeID": "1"}, {"nodeID": "2"}]},
             {"id": "3", "instances": [{"nodeID": "1"}, {"nodeID": "4"}]},
@@ -3065,7 +3144,7 @@ class TestLayoutDesignMgr:
         test_request_id = "3jdsjalkduf1jfdoiaajlsadai"
         test_partial_design = True
         test_no_condition = False
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_resource_group_id = []
         test_response = "636ddde1ba39547845db0628"
         request_params_sample = [
@@ -3103,6 +3182,7 @@ class TestLayoutDesignMgr:
         resp_dict = test_layout_design_mgr.request_design(
             test_plugin,
             test_request_resource,
+            test_colocate_groups,
             test_service_list,
             test_target_service_list,
             test_request_id,
@@ -3314,7 +3394,7 @@ class TestLayoutDesignMgr:
 
     def test_put_design_normal_case_200(self, setup, mocker):
         test_response = "CANCELED"
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "cancel_design", return_value=test_response)
@@ -3334,7 +3414,7 @@ class TestLayoutDesignMgr:
 
     def test_put_design_normal_case_202(self, setup, mocker):
         test_response = "CANCELING"
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "cancel_design", return_value=test_response)
@@ -3353,7 +3433,7 @@ class TestLayoutDesignMgr:
         assert mo.call_args[0][1] == test_design_id
 
     def test_put_design_error_case_400_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(
@@ -3373,12 +3453,12 @@ class TestLayoutDesignMgr:
         assert resp_dict["status_code"] == 400
         assert resp_dict["error_code"] == "E20009"
         assert (
-            "Error was returned from test_plugin. Invalid value is specified for query parameters. query name: action"
+            "Error was returned from sample_design_engine_01. Invalid value is specified for query parameters. query name: action"
             == resp_dict["error_message"]
         )
 
     def test_put_design_error_case_404_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(
@@ -3398,13 +3478,13 @@ class TestLayoutDesignMgr:
         assert resp_dict["status_code"] == 404
         assert resp_dict["error_code"] == "E20009"
         assert (
-            "Error was returned from test_plugin. "
+            "Error was returned from sample_design_engine_01. "
             "Error was returned from design engine. "
             "Design ID Not Found: Design ID not found" == resp_dict["error_message"]
         )
 
     def test_put_design_error_case_409_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(
@@ -3424,13 +3504,13 @@ class TestLayoutDesignMgr:
         assert resp_dict["status_code"] == 409
         assert resp_dict["error_code"] == "E20009"
         assert (
-            "Error was returned from test_plugin. "
+            "Error was returned from sample_design_engine_01. "
             "Error was returned from design engine. "
             "Could Not Change Status: Current status is completed" == resp_dict["error_message"]
         )
 
     def test_put_design_error_case_500_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(Plugin, "cancel_design", side_effect=PluginProcessException("ConnectionError.", 500))
@@ -3443,10 +3523,10 @@ class TestLayoutDesignMgr:
         assert resp_dict["return_value"] == 9
         assert resp_dict["status_code"] == 500
         assert resp_dict["error_code"] == "E20009"
-        assert "Error was returned from test_plugin. ConnectionError." == resp_dict["error_message"]
+        assert "Error was returned from sample_design_engine_01. ConnectionError." == resp_dict["error_message"]
 
     def test_put_design_error_case_other_Exception_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(Plugin, "cancel_design", side_effect=Exception("other error."))
@@ -3459,10 +3539,10 @@ class TestLayoutDesignMgr:
         assert resp_dict["return_value"] == 9
         assert resp_dict["status_code"] == 500
         assert resp_dict["error_code"] == "E20009"
-        assert "Error was returned from test_plugin." == resp_dict["error_message"]
+        assert "Error was returned from sample_design_engine_01." == resp_dict["error_message"]
 
     def test_delete_design_normal_case(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mo = mocker.patch.object(Plugin, "delete_design")
@@ -3479,7 +3559,7 @@ class TestLayoutDesignMgr:
         assert mo.call_args[0][1] == test_design_id
 
     def test_delete_design_error_case_404_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(
@@ -3499,13 +3579,13 @@ class TestLayoutDesignMgr:
         assert resp_dict["status_code"] == 404
         assert resp_dict["error_code"] == "E20009"
         assert (
-            "Error was returned from test_plugin. "
+            "Error was returned from sample_design_engine_01. "
             "Error was returned from design engine. "
             "Design ID Not Found: Design ID not found" == resp_dict["error_message"]
         )
 
     def test_delete_design_error_case_500_PluginProcessException_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(
@@ -3523,12 +3603,12 @@ class TestLayoutDesignMgr:
         assert resp_dict["status_code"] == 500
         assert resp_dict["error_code"] == "E20009"
         assert (
-            "Error was returned from test_plugin. Failed to connect to http://localhost:8001/designs."
+            "Error was returned from sample_design_engine_01. Failed to connect to http://localhost:8001/designs."
             == resp_dict["error_message"]
         )
 
     def test_delete_design_error_case_other_Exception_error(self, setup, mocker):
-        test_design_engine = "test_plugin"
+        test_design_engine = "sample_design_engine_01"
         test_design_id = "123"
         test_plugin = Plugin(BaseDesignEnginePlugin)
         mocker.patch.object(Plugin, "delete_design", side_effect=Exception("other error."))
@@ -3541,4 +3621,4 @@ class TestLayoutDesignMgr:
         assert resp_dict["return_value"] == 9
         assert resp_dict["status_code"] == 500
         assert resp_dict["error_code"] == "E20009"
-        assert "Error was returned from test_plugin." == resp_dict["error_message"]
+        assert "Error was returned from sample_design_engine_01." == resp_dict["error_message"]

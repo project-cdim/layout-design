@@ -75,7 +75,11 @@ serviceSetRequestResources_sample = [
                 "id": "string",
                 "serviceID": "string",
                 "serviceName": "string",
+                "colocateDenyGroupIDs": ["string"],
+                "colocateRequireInstancesGroupIDs": ["string"],
+                "shareServiceSet": True,
                 "shareService": True,
+                "colocateAllowInstancesGroupIDs": ["string"],
                 "resource": {
                     "operatingSystem": "string",
                     "instances": [
@@ -114,6 +118,26 @@ serviceSetRequestResources_sample = [
     },
 ]
 
+colocateGroups_sample = {
+    "denyGroups": [{"id": "string", "name": "string", "serviceIDs": ["string"]}],
+    "requireGroups": [
+        {
+            "instancesGroupID": "string",
+            "id": "string",
+            "name": "string",
+            "requires": [{"instances": [{"serviceID": "string", "requestInstanceID": "string"}]}],
+        }
+    ],
+    "allowGroups": [
+        {
+            "instancesGroupID": "string",
+            "id": "string",
+            "name": "string",
+            "allows": [{"instances": [{"serviceID": "string", "requestInstanceID": "string"}]}],
+        }
+    ],
+}
+
 
 class TestLayoutDesignServer:
     def test_fastapi_url_error_case_404_error(self, config_file_backup, mocker):
@@ -121,13 +145,43 @@ class TestLayoutDesignServer:
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         mock_uvicorn = mocker.patch("layoutdesign_server.layoutdesign_server.uvicorn.run")
-        mocker.patch.object(Plugin, "get_design_engines", return_value=["test_plugin"])
+        mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine_01"])
         layoutdesign_server.main()
         response = client.get(
             "/cdim/api/v1/layout-designs/",
         )
 
         assert response.status_code == 404
+
+    def test_get_design_engines_normal_case(self, config_file_backup, mocker):
+        shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
+        shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
+        mocker.patch("layoutdesign_server.layoutdesign_server.uvicorn.run")
+        mocker.patch.object(
+            Plugin,
+            "get_design_engines_info",
+            return_value={
+                "count": 1,
+                "defaultDesignEngine": "sample_design_engine",
+                "designEngines": [
+                    {
+                        "name": "sample_design_engine",
+                        "description": "Sample Design Engine plugin",
+                    }
+                ],
+            },
+        )
+        layoutdesign_server.main()
+
+        response = client.get("/cdim/api/v1/layout-designs/design-engines")
+
+        assert response.status_code == 200
+        assert (
+            response.content
+            == b'{"count":1,"defaultDesignEngine":"sample_design_engine","designEngines":[{"name":"sample_design_engine","description":"Sample Design Engine plugin"}]}'
+        )
+        assert response.charset_encoding == "utf-8"
+        assert response.headers.get("X-Content-Type-Options") == "nosniff"
 
     def test_get_design_normal_case(self, config_file_backup, mocker):
         # in case return_value is 0
@@ -229,7 +283,7 @@ class TestLayoutDesignServer:
     def test_get_design_error_case_not_exists_design_engine(self, config_file_backup, mocker):
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
-        test_design_engine = "designEngine=test_plugin"
+        test_design_engine = "designEngine=sample_design_engine_01"
         mock_uvicorn = mocker.patch("layoutdesign_server.layoutdesign_server.uvicorn.run")
         mocker.patch.object(Plugin, "get_design_engines", return_value=[""])
         layoutdesign_server.main()
@@ -1038,7 +1092,7 @@ class TestLayoutDesignServer:
             "error_message": "error_message_data",
             "result": {"count": 1, "designs": {}, "data": "BBB", "data2": "CCC"},
         }
-        test_design_engine = "designEngine=test_plugin"
+        test_design_engine = "designEngine=sample_design_engine_01"
 
         mock_uvicorn = mocker.patch("layoutdesign_server.layoutdesign_server.uvicorn.run")
         mocker.patch.object(Plugin, "get_design_engines", return_value=[""])
@@ -1054,7 +1108,7 @@ class TestLayoutDesignServer:
         assert response.headers.get("X-Content-Type-Options") == "nosniff"
 
     def test_post_design_normal_case(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. (plugin: default)
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1075,6 +1129,7 @@ class TestLayoutDesignServer:
             "resourceGroupIDs": ["123"],
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": False,
@@ -1092,23 +1147,25 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "tartetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "tartetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # check value of "resourceGroupIDs"
-        assert mo.call_args[0][6] == ["123"]
+        assert mo.call_args[0][7] == ["123"]
         # check value of "noCondition"
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_post_design_normal_case_specified_design_engine(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. (plugin: sample_engine)
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1128,6 +1185,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": False,
@@ -1145,23 +1203,25 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "tartetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "tartetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_engine"
+        assert mo.call_args[0][6] == "sample_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_post_design_error_case_not_exists_design_engine(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. (plugin: sample_design_engine_01 which does not exist)
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1181,12 +1241,13 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": False,
             "partialDesign": True,
         }
-        response = client.post("/cdim/api/v1/layout-designs?designEngine=test_plugin", json=request_json)
+        response = client.post("/cdim/api/v1/layout-designs?designEngine=sample_design_engine_01", json=request_json)
 
         # check number of times request_design() is called
         assert mo.call_count == 0
@@ -1197,7 +1258,7 @@ class TestLayoutDesignServer:
         assert response.headers.get("X-Content-Type-Options") == "nosniff"
 
     def test_post_design_error_case_returned_error(self, config_file_backup, mocker):
-        # in case return_value is other than 0
+        # in case return_value is other than 0. Returned error is returned from plugin.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1217,6 +1278,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": [],
+            "colocateGroups": {},
             "services": [],
             "targetServices": [],
         }
@@ -1239,7 +1301,7 @@ class TestLayoutDesignServer:
         ],
     )
     def test_post_design_normal_case_specified_resource_group_id(self, data1, data2, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Check specified resource group IDs.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1260,6 +1322,7 @@ class TestLayoutDesignServer:
             "resourceGroupIDs": data1,
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": False,
@@ -1275,20 +1338,22 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "targetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "targetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] == data2
+        assert mo.call_args[0][7] == data2
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
         # check response.status_code is 202
         assert response.status_code == 202
@@ -1319,6 +1384,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
         }
@@ -1328,7 +1394,7 @@ class TestLayoutDesignServer:
         # check number of times request_design() is called
         assert mo.call_count == 1
         # check value of "resourceGroupIDs"
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
 
         # check response.status_code is 202
         assert response.status_code == 202
@@ -1347,6 +1413,7 @@ class TestLayoutDesignServer:
         ],
     )
     def test_post_design_error_case_invalid_resource_group_id(self, data1, config_file_backup, mocker):
+        # in case return_value is other than 0. Invalid resource group IDs.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1367,6 +1434,7 @@ class TestLayoutDesignServer:
             "resourceGroupIDs": data1,
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
         }
@@ -1402,6 +1470,7 @@ class TestLayoutDesignServer:
         request_json = {
             "resourceGroupIDs": [],
             "serviceSetRequestResources": [],
+            "colocateGroups": {},
             "services": [],
             "targetServices": [],
         }
@@ -1439,6 +1508,7 @@ class TestLayoutDesignServer:
             "resourceGroupIDs": [],
             "requestID": "AAAAA",
             "serviceSetRequestResources": [],
+            "colocateGroups": {},
             "targetServices": [],
         }
         response = client.post("/cdim/api/v1/layout-designs", json=request_json)
@@ -1453,7 +1523,7 @@ class TestLayoutDesignServer:
         assert response.headers.get("X-Content-Type-Options") == "nosniff"
 
     def test_post_design_error_case_invalid_services(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Invalid "services" parameter in request body.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1479,6 +1549,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": [],
+            "colocateGroups": {},
             "services": services_sample_local,
         }
         response = client.post("/cdim/api/v1/layout-designs", json=request_json)
@@ -1513,6 +1584,7 @@ class TestLayoutDesignServer:
             "resourceGroupIDs": [],
             "requestID": "AAAAA",
             "serviceSetRequestResources": [],
+            "colocateGroups": {},
             "services": [],
         }
         response = client.post("/cdim/api/v1/layout-designs", json=request_json)
@@ -1527,7 +1599,7 @@ class TestLayoutDesignServer:
         assert response.headers.get("X-Content-Type-Options") == "nosniff"
 
     def test_post_design_error_case_invalid_targetServices(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Invalid "targetServices" parameter in request body.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1553,6 +1625,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": [],
+            "colocateGroups": {},
             "services": [],
             "targetServices": services_sample_local,
         }
@@ -1587,6 +1660,7 @@ class TestLayoutDesignServer:
         request_json = {
             "resourceGroupIDs": [],
             "requestID": "AAAAA",
+            "colocateGroups": {},
             "services": [],
             "targetServices": [],
         }
@@ -1603,7 +1677,7 @@ class TestLayoutDesignServer:
         assert response.headers.get("X-Content-Type-Options") == "nosniff"
 
     def test_post_design_error_case_invalid_service_request_resource(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Invalid "serviceSetRequestResources" parameter in request body.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1631,6 +1705,7 @@ class TestLayoutDesignServer:
             "resourceGroupIDs": [],
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample_local,
+            "colocateGroups": colocateGroups_sample,
             "services": [],
             "targetServices": [],
         }
@@ -1647,8 +1722,86 @@ class TestLayoutDesignServer:
         assert response.charset_encoding == "utf-8"
         assert response.headers.get("X-Content-Type-Options") == "nosniff"
 
+    def test_post_design_normal_case_not_exists_colocate_groups(self, config_file_backup, mocker):
+        # no "colocateGroups" parameter (not required) in request body
+        shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
+        shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
+        resp_dict = {
+            "return_value": 0,
+            "status_code": 202,
+            "error_code": "error_code_data",
+            "error_message": "error_message_data",
+            "designID": "1111",
+        }
+        mo = mocker.patch(
+            "common.layoutdesign_mgr.LayoutDesignMgr.request_design",
+            return_value=resp_dict,
+        )
+        mock_uvicorn = mocker.patch("layoutdesign_server.layoutdesign_server.uvicorn.run")
+        mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine"])
+        layoutdesign_server.main()
+        request_json = {
+            "resourceGroupIDs": [],
+            "requestID": "AAAAA",
+            "serviceSetRequestResources": [],
+            "services": [],
+            "targetServices": [],
+        }
+
+        response = client.post("/cdim/api/v1/layout-designs", json=request_json)
+
+        # check number of times request_design() is called
+        assert mo.call_count == 1
+
+        # check response.status_code is 202
+        assert response.status_code == 202
+        assert response.content == b'{"designID":"1111"}'
+        assert response.charset_encoding == "utf-8"
+        assert response.headers.get("X-Content-Type-Options") == "nosniff"
+
+    def test_post_design_error_case_invalid_colocate_groups(self, config_file_backup, mocker):
+        # in case return_value is 0. Invalid "colocateGroups" parameter in request body.
+        shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
+        shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
+        resp_dict = {
+            "return_value": 0,
+            "status_code": 202,
+            "error_code": "error_code_data",
+            "error_message": "error_message_data",
+            "designID": "1111",
+        }
+        mo = mocker.patch(
+            "common.layoutdesign_mgr.LayoutDesignMgr.request_design",
+            return_value=resp_dict,
+        )
+        mock_uvicorn = mocker.patch("layoutdesign_server.layoutdesign_server.uvicorn.run")
+        mocker.patch.object(Plugin, "get_design_engines", return_value=["sample_design_engine"])
+        layoutdesign_server.main()
+        # set value of "colocateGroups" to inproper type
+        colocateGroups_sample_local = deepcopy(colocateGroups_sample)
+        del colocateGroups_sample_local["denyGroups"][0]["name"]
+        colocateGroups_sample_local["denyGroups"][0]["name"] = True
+
+        request_json = {
+            "resourceGroupIDs": [],
+            "requestID": "AAAAA",
+            "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample_local,
+            "services": [],
+            "targetServices": [],
+        }
+        response = client.post("/cdim/api/v1/layout-designs", json=request_json)
+
+        # check number of times request_design() is called
+        assert mo.call_count == 0
+
+        assert response.status_code == HTTPStatus.BAD_REQUEST.value
+        assert response.content == b'{"code":"E20001","message":"Invalid value is specified for colocateGroups."}'
+        assert response.charset_encoding == "utf-8"
+        assert response.headers.get("X-Content-Type-Options") == "nosniff"
+
     def test_post_design_normal_case_specified_true_no_condition(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Check specified resource group IDs and noCondition is True.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1668,6 +1821,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": True,
@@ -1685,23 +1839,25 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "tartetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "tartetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is True
-        # partialDesign is True or --overall-design is not specified
         assert mo.call_args[0][8] is True
+        # partialDesign is True or --overall-design is not specified
+        assert mo.call_args[0][9] is True
 
     def test_post_design_normal_case_specified_false_no_condition(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Check specified resource group IDs and noCondition is False.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1721,6 +1877,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": False,
@@ -1738,23 +1895,25 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "tartetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "tartetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_post_design_normal_case_not_specified_no_condition(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Check specified resource group IDs and noCondition is not specified.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1774,6 +1933,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             #            "noCondition": False,
@@ -1791,23 +1951,25 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "tartetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "tartetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_post_design_error_case_not_bool_no_condition(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Invalid "noCondition" parameter in request body.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         request_json = {
@@ -1827,7 +1989,7 @@ class TestLayoutDesignServer:
         assert response.headers.get("X-Content-Type-Options") == "nosniff"
 
     def test_post_design_normal_case_specified_true_partial_design(self, config_file_backup, mocker):
-        # in calse return_value is 0
+        # in calse return_value is 0. Check specified resource group IDs and partialDesign is True.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1847,6 +2009,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": False,
@@ -1864,23 +2027,25 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "tartetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "tartetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_post_design_normal_case_specified_false_partial_design(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Check specified resource group IDs and partialDesign is False.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1900,6 +2065,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": False,
@@ -1917,23 +2083,25 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "tartetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "tartetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
-        # partialDesign is True or --overall-design is not specified
         assert mo.call_args[0][8] is False
+        # partialDesign is True or --overall-design is not specified
+        assert mo.call_args[0][9] is False
 
     def test_post_design_normal_not_specified_partial_design(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Check specified resource group IDs and partialDesign is not specified.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         resp_dict = {
@@ -1953,6 +2121,7 @@ class TestLayoutDesignServer:
         request_json = {
             "requestID": "AAAAA",
             "serviceSetRequestResources": serviceSetRequestResources_sample,
+            "colocateGroups": colocateGroups_sample,
             "services": services_sample,
             "targetServices": target_services_sample,
             "noCondition": False,
@@ -1970,23 +2139,25 @@ class TestLayoutDesignServer:
         # check args to request_design()
         # check value of "serviceSetRequestResources"
         assert mo.call_args[0][1][0]["serviceRequestResources"][0]["shareService"] is True
+        # check value of "colocateGroups"
+        assert mo.call_args[0][2]["denyGroups"][0]["id"] == "string"
         # check value of "services"
-        assert mo.call_args[0][2][0]["description"] == "<description>"
-        # check value of "tartetServices"
         assert mo.call_args[0][3][0]["description"] == "<description>"
+        # check value of "tartetServices"
+        assert mo.call_args[0][4][0]["description"] == "<description>"
         # check value of "requestID"
-        assert mo.call_args[0][4] == "AAAAA"
+        assert mo.call_args[0][5] == "AAAAA"
         # check value of "design_engine"
-        assert mo.call_args[0][5] == "sample_design_engine"
+        assert mo.call_args[0][6] == "sample_design_engine"
         # --resouce-group-engine
-        assert mo.call_args[0][6] is None
+        assert mo.call_args[0][7] is None
         # --no-condition
-        assert mo.call_args[0][7] is False
+        assert mo.call_args[0][8] is False
         # partialDesign is True or --overall-design is not specified
-        assert mo.call_args[0][8] is True
+        assert mo.call_args[0][9] is True
 
     def test_post_design_error_case_partial_design_is_not_bool(self, config_file_backup, mocker):
-        # in case return_value is 0
+        # in case return_value is 0. Invalid "partialDesign" parameter in request body.
         shutil.copy2(common_test.tests_dir("config/config_normal.yaml"), CONFIG_FILE)
         shutil.copy2(common_test.tests_dir("config/log_config_normal.yaml"), LOG_CONFIG_FILE)
         request_json = {
@@ -2075,7 +2246,7 @@ class TestLayoutDesignServer:
         mock_uvicorn = mocker.patch("layoutdesign_server.layoutdesign_server.uvicorn.run")
         mocker.patch.object(Plugin, "get_design_engines", return_value=[""])
         response = client.put(
-            "/cdim/api/v1/layout-designs/1234abcd?action=cancel&designEngine=test_plugin",
+            "/cdim/api/v1/layout-designs/1234abcd?action=cancel&designEngine=sample_design_engine_01",
         )
 
         assert response.status_code == 400
@@ -2265,7 +2436,7 @@ class TestLayoutDesignServer:
         mock_uvicorn = mocker.patch("layoutdesign_server.layoutdesign_server.uvicorn.run")
         mocker.patch.object(Plugin, "get_design_engines", return_value=[""])
         response = client.delete(
-            "/cdim/api/v1/layout-designs/1234abcd?designEngine=test_plugin",
+            "/cdim/api/v1/layout-designs/1234abcd?designEngine=sample_design_engine_01",
         )
 
         assert response.status_code == 400

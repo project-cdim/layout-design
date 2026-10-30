@@ -94,8 +94,8 @@ class LayoutDesignMgr:
                     self._key_check(query_params, "order_by"),
                     self._key_check(query_params, "status"),
                 )
-            logger.info("Request completed.")
-            logger.debug(f"Response content: {resp}")
+            logger.info(f"Request completed. design_engine: {design_engine}")
+            logger.debug_body(f"Request completed. design_engine: {design_engine}, response content: {resp}")
             self._set_resp_dict_get(resp, resp_dict)
         except PluginProcessException as err:
             self._set_resp_dict_for_pluginprocesserror(resp_dict, err, logger, design_engine)
@@ -269,6 +269,7 @@ class LayoutDesignMgr:
         self,
         plugin: dict,
         request_resource: list,
+        colocate_groups: dict,
         service_list: list,
         target_service_list: list,
         request_id: str,
@@ -281,8 +282,10 @@ class LayoutDesignMgr:
 
         Args:
             plugin (dict): Pluginfile.
-            request_resources (list): Service request resources information.
+            request_resource (list): Service request resources information.
+            colocate_groups (dict): Colocate groups information.
             service_list (list): Services information.
+            target_service_list (list): Target services information.
             request_id (string): Request ID.
             design_engine (string, optional): Design engine name. Defaults to value written to the configuration file.
             resource_group_id (list, optional): Resource Group ID. Defaults to None.
@@ -346,6 +349,7 @@ class LayoutDesignMgr:
         # Set service request resources
         if RequestParams.SERVICE_SET_REQUEST_RESOURCES in request_params:
             data["serviceSetRequestResources"] = request_resource
+            data["colocateGroups"] = colocate_groups
 
         # Set services
         if RequestParams.SERVICES in request_params:
@@ -368,19 +372,25 @@ class LayoutDesignMgr:
 
         try:
             resp_engine = plugin.request_design(design_engine, data)
-            logger.info(f"Request completed. design ID: {resp_engine}, request_data: {json.dumps(data)}")
+            logger.info(f"Request completed. request_id: {request_id}, design ID: {resp_engine}")
+            logger.info_body(
+                f"Request completed. request_id: {request_id}, design ID: {resp_engine},"
+                f" request_data: {json.dumps(data)}"
+            )
             self._set_resp_dict_post(resp=resp_engine, resp_dict=resp_dict)
         except PluginProcessException as err:
             # The destination of the configured design engine was incorrect.
-            logger.error(
-                f"Request failed. request_data: {json.dumps(data)}",
+            logger.error(f"Request failed. request_id: {request_id}", stack_info=False)
+            logger.error_body(
+                f"Request failed. request_id: {request_id}, request_data: {json.dumps(data)}",
                 stack_info=False,
             )
             self._set_resp_dict_for_pluginprocesserror(resp_dict, err, logger, design_engine)
         except Exception as err:  # pylint: disable=W0703
             # Additionally, an internal server error occurred.
-            logger.error(
-                f"Request failed. request_data: {json.dumps(data)}",
+            logger.error(f"Request failed. request_id: {request_id}", stack_info=False)
+            logger.error_body(
+                f"Request failed. request_id: {request_id}, request_data: {json.dumps(data)}",
                 stack_info=False,
             )
             self._set_resp_dict_for_pluginothererror(resp_dict, err, logger, design_engine)

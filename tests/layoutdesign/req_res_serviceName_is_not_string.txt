@@ -10,7 +10,11 @@
           "id": "<serviceRequestResourcesID>",
           "serviceID": "<serviceID>",
           "serviceName": 12345,
+          "colocateDenyGroupIDs": ["<denyGroups ID>"],
+          "colocateRequireInstancesGroupIDs": ["<requireGroups instancesGroupID>"],
+          "shareServiceSet": true,
           "shareService": true,
+          "colocateAllowInstancesGroupIDs": ["<allowGroups instancesGroupID>"],
           "resource": {
             "operatingSystem": "<Used operating system>",
             "instances": [
@@ -65,5 +69,48 @@
         }
       ]
     }
-  ]
+  ],
+  "colocateGroups": {
+    "denyGroups": [
+      {
+        "id": "<denyGroups ID>",
+        "name": "<denyGroups display name>",
+        "serviceIDs": ["<service ID>"]
+      }
+    ],
+    "requireGroups": [
+      {
+        "instancesGroupID": "<Instance group ID>",
+        "id": "<requireGroups ID>",
+        "name": "<requireGroups display name>",
+        "requires": [
+          {
+            "instances": [
+              {
+                "serviceID": "<Service ID>",
+                "requestInstanceID": "<Instance ID>"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "allowGroups": [
+      {
+        "instancesGroupID": "<Instance group ID>",
+        "id": "<allowGroups ID>",
+        "name": "<allowGroups display name>",
+        "allows": [
+          {
+            "instances": [
+              {
+                "serviceID": "<Service ID>",
+                "requestInstanceID": "<Instance ID>"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }

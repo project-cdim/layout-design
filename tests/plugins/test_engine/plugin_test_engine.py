@@ -19,14 +19,15 @@ import logging.handlers
 from common.base import BaseDesignEnginePlugin
 from common.request_params_enum import RequestParams
 
-logger = logging.getLogger("plugin_nec_engine")
+logger = logging.getLogger("plugin_test_engine")
 logger.setLevel(logging.INFO)
 
 
-class NecEnginePlugin(BaseDesignEnginePlugin):
+class TestEnginePlugin(BaseDesignEnginePlugin):
     """Design Engine Plugin"""
 
-    design_engine = "nec_engine"
+    design_engine = "test_engine"
+    description = "Design engine for testing."
     request_params = [
         RequestParams.TARGET_NODE_IDS,
         RequestParams.NODES,

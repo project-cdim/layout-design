@@ -11,11 +11,14 @@
 # WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
 # License for the specific language governing permissions and limitations
 #  under the License.
+
 import os
+from copy import deepcopy
 
 import pytest
 from jsonschema import validate
 
+from common.schemas.colocateGroups_schema import colocateGroups as colocateGroups_schema
 from common.schemas.services_schema import services as services_schema
 from common.schemas.serviceSetRequestResources_schema import (
     serviceSetRequestResources as serviceSetRequestResources_schema,
@@ -51,7 +54,11 @@ serviceSetRequestResources_sample = [
                 "id": "string",
                 "serviceID": "string",
                 "serviceName": "string",
+                "colocateDenyGroupIDs": ["string"],
+                "colocateRequireInstancesGroupIDs": ["string"],
+                "shareServiceSet": True,
                 "shareService": True,
+                "colocateAllowInstancesGroupIDs": ["string"],
                 "resource": {
                     "operatingSystem": "string",
                     "instances": [
@@ -89,6 +96,26 @@ serviceSetRequestResources_sample = [
         ],
     },
 ]
+
+colocateGroups_sample = {
+    "denyGroups": [{"id": "string", "name": "string", "serviceIDs": ["string"]}],
+    "requireGroups": [
+        {
+            "instancesGroupID": "string",
+            "id": "string",
+            "name": "string",
+            "requires": [{"instances": [{"serviceID": "stringa", "requestInstanceID": "string"}]}],
+        }
+    ],
+    "allowGroups": [
+        {
+            "instancesGroupID": "string",
+            "id": "string",
+            "name": "string",
+            "allows": [{"instances": [{"serviceID": "stringa", "requestInstanceID": "string"}]}],
+        }
+    ],
+}
 
 
 class TestSchema:
@@ -189,7 +216,11 @@ class TestSchema:
             ("serviceRequestResources", "serviceID", 1),
             ("serviceRequestResources", "serviceName", 1),
             ("serviceRequestResources", "id", 1),
+            ("serviceRequestResources", "colocateDenyGroupIDs", 1),
+            ("serviceRequestResources", "colocateRequireInstancesGroupIDs", 1),
+            ("serviceRequestResources", "shareServiceSet", 1),
             ("serviceRequestResources", "shareService", 1),
+            ("serviceRequestResources", "colocateAllowInstancesGroupIDs", 1),
         ],
     )
     def test_serviceSetRequestResources_validate_error_cases_2(self, key0, key1, data):
@@ -297,3 +328,82 @@ class TestSchema:
         # check Exception is raised by checking schema
         with pytest.raises(Exception):
             validate(test_serviceSetRequestResources, serviceSetRequestResources_schema)
+
+    def test_colocateGroups_validate_normal_case(self):
+        try:
+            validate(colocateGroups_sample, colocateGroups_schema)
+        except Exception:
+            # check Exception is not raised
+            assert False
+
+    @pytest.mark.parametrize(
+        "key, data",
+        [
+            ("denyGroups", 1),
+            ("requireGroups", 1),
+            ("allowGroups", 1),
+        ],
+    )
+    def test_colocateGroups_validate_error_cases_1(self, key, data):
+        test_colocateGroups = deepcopy(colocateGroups_sample)
+        test_colocateGroups[key] = data
+
+        # check Exception is raised by checking schema
+        with pytest.raises(Exception):
+            validate(test_colocateGroups, colocateGroups_schema)
+
+    @pytest.mark.parametrize(
+        "key0, key1, data",
+        [
+            ("denyGroups", "id", 1),
+            ("denyGroups", "name", 1),
+            ("denyGroups", "serviceIDs", "a"),
+            ("requireGroups", "instancesGroupID", 1),
+            ("requireGroups", "id", 1),
+            ("requireGroups", "name", 1),
+            ("requireGroups", "requires", 1),
+            ("allowGroups", "instancesGroupID", 1),
+            ("allowGroups", "id", 1),
+            ("allowGroups", "name", 1),
+            ("allowGroups", "allows", 1),
+        ],
+    )
+    def test_colocateGroups_validate_error_cases_2(self, key0, key1, data):
+        test_colocateGroups = deepcopy(colocateGroups_sample)
+        test_colocateGroups[key0][0][key1] = data
+
+        # check Exception is raised by checking schema
+        with pytest.raises(Exception):
+            validate(test_colocateGroups, colocateGroups_schema)
+
+    @pytest.mark.parametrize(
+        "key0, key1, key2, data",
+        [
+            ("requireGroups", "requires", "instances", 1),
+            ("allowGroups", "allows", "instances", 1),
+        ],
+    )
+    def test_colocateGroups_validate_error_cases_3(self, key0, key1, key2, data):
+        test_colocateGroups = deepcopy(colocateGroups_sample)
+        test_colocateGroups[key0][0][key1][0][key2] = data
+
+        # check Exception is raised by checking schema
+        with pytest.raises(Exception):
+            validate(test_colocateGroups, colocateGroups_schema)
+
+    @pytest.mark.parametrize(
+        "key0, key1, key2, key3, data",
+        [
+            ("requireGroups", "requires", "instances", "serviceID", 1),
+            ("requireGroups", "requires", "instances", "requestInstanceID", 1),
+            ("allowGroups", "allows", "instances", "serviceID", 1),
+            ("allowGroups", "allows", "instances", "requestInstanceID", 1),
+        ],
+    )
+    def test_colocateGroups_validate_error_cases_4(self, key0, key1, key2, key3, data):
+        test_colocateGroups = deepcopy(colocateGroups_sample)
+        test_colocateGroups[key0][0][key1][0][key2][0][key3] = data
+
+        # check Exception is raised by checking schema
+        with pytest.raises(Exception):
+            validate(test_colocateGroups, colocateGroups_schema)

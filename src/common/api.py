@@ -105,7 +105,7 @@ class BaseApiClient:
         When the content-type of data corresponds to application/json, add the latter to the header
 
         Args:
-            uri (str): uri (str): The destination URI of the request. If not specified, the URI in the configuration file
+            uri (str): The destination URI of the request. If not specified, the URI in the configuration file
             params (dict, optional): Set query parameters. Defaults to None
             data (dict, optional): Set the request body. Defaults to None
             timeout_sec (int, optional): Timeout in seconds. Defaults to None

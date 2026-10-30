@@ -12,6 +12,7 @@
 # License for the specific language governing permissions and limitations
 #  under the License.
 """JSON schema for loading configuration files."""
+
 log_config = {
     "required": ["version"],
     "type": "object",
@@ -62,12 +63,40 @@ log_config = {
                         "stream": {"type": "string"},
                     },
                 },
+                "body": {
+                    "type": ["object", "null"],
+                    "properties": {
+                        "class": {"type": "string"},
+                        "level": {"type": "string"},
+                        "formatter": {"type": "string"},
+                        "filename": {"type": "string"},
+                        "maxBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                        },
+                        "backupCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                        },
+                        "encoding": {"type": "string"},
+                    },
+                },
             },
         },
         "loggers": {
             "type": ["object", "null"],
             "properties": {
                 "layout_design": {
+                    "type": ["object", "null"],
+                    "properties": {
+                        "level": {"type": "string"},
+                        "handlers": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                    },
+                },
+                "layout_design_body": {
                     "type": ["object", "null"],
                     "properties": {
                         "level": {"type": "string"},

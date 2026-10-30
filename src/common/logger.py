@@ -44,19 +44,19 @@ class Logger:
         Args:
             config (dict): Setting the logger from a log configuration file.
         """
-        self._logger = self.setup_logger(config)
+        self._logger, self._body_logger = self.setup_logger(config)
 
-    def setup_logger(self, config: dict):
+    def setup_logger(self, config: dict) -> tuple[logging.Logger, logging.Logger]:
         """Set up the logger.
 
         Args:
             config (dict): Setting the logger from a log configuration file.
         Returns:
-            logging.GetLogger: Logger
+            logging.GetLogger: Logger("layout_design") and Logger("layout_design_body")
         """
         config["formatters"]["standard"]["()"] = MicrosecondFormatter
         logging.config.dictConfig(config)
-        return logging.getLogger("layout_design")
+        return logging.getLogger("layout_design"), logging.getLogger("layout_design_body")
 
     def _appLogToJson(self, message: str, stacktrace: str = "") -> str:  # pylint: disable=C0103
         """Return the logs formatted as JSON.
@@ -146,3 +146,74 @@ class Logger:
             **kwargs: Additional keyword arguments for logging.
         """
         self._process_log(logging.CRITICAL, message, *args, stack_info=stack_info, **kwargs)
+
+    def _process_log_body(self, level: int, message: str, *args, stack_info: bool = False, **kwargs) -> None:
+        """Attach the stack trace to the message for body logger.
+
+        Args:
+            level (int): Log level.
+            message (str): Message for logging.
+            *args: Additional arguments for logging.
+            stack_info (bool): If True, include stack trace information.
+            **kwargs: Additional keyword arguments for logging.
+        """
+        stacktrace = ""
+        if stack_info:
+            stacktrace = "".join(traceback.extract_stack().format())[:-1]
+        json_message = self._appLogToJson(message, stacktrace)
+        self._body_logger.log(level, json_message, *args, **kwargs)
+
+    def debug_body(self, message: str, *args, stack_info: bool = False, **kwargs):
+        """Debug logging function
+
+        Args:
+            message (str): Message for logging.
+            *args: Additional arguments for logging.
+            stack_info (bool): If True, include stack trace information.
+            **kwargs: Additional keyword arguments for logging.
+        """
+        self._process_log_body(logging.DEBUG, message, *args, stack_info=stack_info, **kwargs)
+
+    def info_body(self, message: str, *args, stack_info: bool = False, **kwargs):
+        """Info logging function
+
+        Args:
+            message (str): Message for logging.
+            *args: Additional arguments for logging.
+            stack_info (bool): If True, include stack trace information.
+            **kwargs: Additional keyword arguments for logging.
+        """
+        self._process_log_body(logging.INFO, message, *args, stack_info=stack_info, **kwargs)
+
+    def warning_body(self, message: str, *args, stack_info: bool = False, **kwargs):
+        """Warning logging function
+
+        Args:
+            message (str): Message for logging.
+            *args: Additional arguments for logging.
+            stack_info (bool): If True, include stack trace information.
+            **kwargs: Additional keyword arguments for logging.
+        """
+        self._process_log_body(logging.WARNING, message, *args, stack_info=stack_info, **kwargs)
+
+    def error_body(self, message: str, *args, stack_info: bool = False, **kwargs):
+        """Error logging function
+
+        Args:
+            message (str): Message for logging.
+            *args: Additional arguments for logging.
+            stack_info (bool): If True, include stack trace information.
+            **kwargs: Additional keyword arguments for logging.
+        """
+        self._process_log_body(logging.ERROR, message, *args, stack_info=stack_info, **kwargs)
+
+    def critical_body(self, message: str, *args, stack_info: bool = False, **kwargs):
+        """Critical logging function
+
+        Args:
+            message (str): Message for logging.
+            *args: Additional arguments for logging.
+            stack_info (bool): If True, include stack trace information.
+            **kwargs: Additional keyword arguments for logging.
+        """
+        self._process_log_body(logging.CRITICAL, message, *args, stack_info=stack_info, **kwargs)
